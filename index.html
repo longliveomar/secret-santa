@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Secret Santa: Wish List HQ</title>
+<meta name="claude:search" content="A festive Secret Santa wish list page for a work team. People enter one gift idea with a price limited to 300 to 700 EGP, and the idea has a button that searches Amazon Egypt or opens their link. An organizer tab collects everyone's lists. Also known as a gift exchange wish list form.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg1:#7a0f1e;--bg2:#0f3d2e;--card:#fffaf0;--ink:#2a1a14;--muted:#7a655a;--line:#e6d8c4;--red:#c1121f;--green:#1e8a5a;--gold:#ffd54a;--field:#ffffff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--card:#1d1714;--ink:#f6ece0;--muted:#b9a592;--line:#3a2e27;--field:#2a211c}}
+:root[data-theme="dark"]{--card:#1d1714;--ink:#f6ece0;--muted:#b9a592;--line:#3a2e27;--field:#2a211c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Georgia,'Times New Roman',serif;color:var(--ink);background:#0f3d2e linear-gradient(135deg,var(--bg1),var(--bg2)) fixed}
+.snow{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.snow i{position:absolute;top:-10px;color:#fff;opacity:.8;animation:fall linear infinite;font-style:normal}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.snow{display:none}}
+.wrap{position:relative;max-width:760px;margin:0 auto;padding:24px 16px 48px}
+header{text-align:center;color:#fff;padding:18px 0 10px}
+h1{margin:0;font-size:clamp(34px,8vw,56px)}
+header p{margin:6px 0 0;color:var(--gold);font-size:20px}
+.badge{display:inline-block;margin-top:12px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);padding:6px 14px;border-radius:99px;font:14px Arial,sans-serif;color:#fff}
+.tabs{display:flex;gap:8px;justify-content:center;margin:18px 0}
+.tabs button{font:600 15px Arial,sans-serif;padding:10px 18px;border-radius:99px;border:2px solid rgba(255,255,255,.5);background:transparent;color:#fff;cursor:pointer}
+.tabs button.on{background:var(--gold);color:#3a2300;border-color:var(--gold)}
+.card{background:var(--card);border-radius:18px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.3);margin-bottom:16px}
+label{display:block;font:600 14px Arial,sans-serif;margin:10px 0 4px}
+input,textarea{width:100%;font:16px Arial,sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink)}
+input:focus,textarea:focus{outline:2px solid var(--green);border-color:var(--green)}
+.gift{border:1.5px dashed var(--line);border-radius:14px;padding:12px 14px;margin:14px 0}
+.gift h3{margin:0 0 4px;font-size:18px;color:var(--red)}
+.row{display:grid;grid-template-columns:1fr 130px;gap:10px}
+@media (max-width:520px){.row{grid-template-columns:1fr}}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btn,a.btn{display:inline-block;text-decoration:none;font:600 14px Arial,sans-serif;padding:9px 14px;border-radius:10px;border:0;cursor:pointer;background:var(--red);color:#fff}
+.btn.green{background:var(--green)}.btn.amz{background:#ff9900;color:#111}.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn[aria-disabled="true"]{opacity:.4;pointer-events:none}
+.err{color:var(--red);font:600 13px Arial,sans-serif;margin-top:4px;min-height:1em}
+.hint{font:13px Arial,sans-serif;color:var(--muted)}
+.person{border-left:6px solid var(--green);padding-left:14px}
+.person h3{margin:0 0 6px}
+.item{padding:8px 0;border-top:1px solid var(--line)}
+.item b{display:block}
+.price{font:14px Arial,sans-serif;color:var(--green);font-weight:700}
+.hide{display:none}
+.code{font:12px monospace;min-height:80px}
+footer{text-align:center;color:rgba(255,255,255,.75);font:13px Arial,sans-serif;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<div class="wrap">
+<header>
+<h1>Secret Santa</h1>
+<p>Wish List HQ</p>
+<span class="badge">Budget: 300 – 700 EGP per gift</span>
+</header>
+<div class="tabs">
+<button id="tabA" class="on" type="button">🎁 My wish list</button>
+<button id="tabB" type="button">📋 Organizer board</button>
+</div>
+
+<section id="paneA">
+<div class="card">
+<label for="name">Your name</label>
+<input id="name" maxlength="60" placeholder="e.g. Omar">
+<div class="err" id="nameErr"></div>
+<div id="gifts"></div>
+<label for="notes">Sizes, favorite colors, allergies, things to avoid (optional)</label>
+<textarea id="notes" rows="2" maxlength="300"></textarea>
+<div class="btns"><button class="btn" id="make" type="button">🎄 Create my wish list</button></div>
+<div class="err" id="formErr"></div>
+</div>
+<div class="card hide" id="result">
+<h3 style="margin-top:0">Done! Send this code to the organizer privately 🤫</h3>
+<textarea class="code" id="code" readonly></textarea>
+<div class="btns"><button class="btn green" id="copy" type="button">Copy code</button></div>
+<p class="hint" id="copyMsg">Paste it in a private message to the organizer. Nobody else needs to see it.</p>
+</div>
+</section>
+
+<section id="paneB" class="hide">
+<div class="card">
+<h3 style="margin-top:0">Add the codes you received</h3>
+<p class="hint">Paste one code per line, then add them to the board. Each item gets buttons to search Amazon Egypt or open the link. The board stays in this browser only.</p>
+<textarea class="code" id="paste" placeholder="Paste codes here"></textarea>
+<div class="btns"><button class="btn green" id="add" type="button">Add to board</button><button class="btn ghost" id="clear" type="button">Clear board</button></div>
+<div class="err" id="addErr"></div>
+</div>
+<div id="board"></div>
+</section>
+<footer>Shhh… keep the pairings secret 🤫</footer>
+</div>
+
+<script>
+(function(){
+var MIN=300,MAX=700,AMZ="https://www.amazon.eg/s?k=",KEY="santa-board-v1";
+var $=function(id){return document.getElementById(id)};
+// snow
+var sn=$("snow");for(var s=0;s<28;s++){var f=document.createElement("i");f.textContent="❄";f.style.left=(Math.random()*100)+"%";f.style.fontSize=(10+Math.random()*14)+"px";f.style.animationDuration=(7+Math.random()*10)+"s";f.style.animationDelay=(-Math.random()*12)+"s";sn.appendChild(f)}
+// tabs
+function tab(a){$("paneA").classList.toggle("hide",!a);$("paneB").classList.toggle("hide",a);$("tabA").classList.toggle("on",a);$("tabB").classList.toggle("on",!a);if(!a)render()}
+$("tabA").onclick=function(){tab(true)};$("tabB").onclick=function(){tab(false)};
+function amz(q){return AMZ+encodeURIComponent(q)}
+function okLink(u){return typeof u==="string"&&/^https:\/\//i.test(u)}
+// gift fields
+var gifts=$("gifts"),G=[];
+for(var n=1;n<=1;n++)(function(n){
+var d=document.createElement("div");d.className="gift";
+d.innerHTML='<h3>Your gift idea</h3>'+
+'<div class="row"><div><label>What is it?</label><input class="t" maxlength="100" placeholder="e.g. Wireless earbuds"></div>'+
+'<div><label>Price (EGP)</label><input class="p" type="number" inputmode="numeric" min="'+MIN+'" max="'+MAX+'" placeholder="'+MIN+'–'+MAX+'"></div></div>'+
+'<label>Link (optional)</label><input class="l" maxlength="500" placeholder="https://…">'+
+'<div class="err"></div><div class="btns"><a class="btn amz" target="_blank" rel="noopener noreferrer" aria-disabled="true">🔎 Search on Amazon</a><a class="btn ghost lk" target="_blank" rel="noopener noreferrer" aria-disabled="true">Open my link</a></div>';
+gifts.appendChild(d);
+var o={t:d.querySelector(".t"),p:d.querySelector(".p"),l:d.querySelector(".l"),e:d.querySelector(".err"),a:d.querySelector(".amz"),k:d.querySelector(".lk")};G.push(o);
+function upd(){var q=o.t.value.trim();if(q){o.a.href=amz(q);o.a.setAttribute("aria-disabled","false")}else{o.a.removeAttribute("href");o.a.setAttribute("aria-disabled","true")}
+var u=o.l.value.trim();if(okLink(u)){o.k.href=u;o.k.setAttribute("aria-disabled","false")}else{o.k.removeAttribute("href");o.k.setAttribute("aria-disabled","true")}}
+o.t.oninput=o.l.oninput=upd;
+o.p.oninput=function(){var v=o.p.value;o.e.textContent=(v!==""&&(+v<MIN||+v>MAX))?"Price must be between "+MIN+" and "+MAX+" EGP.":""};
+})(n);
+// create
+function enc(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
+function dec(s){return JSON.parse(decodeURIComponent(escape(atob(s.trim()))))}
+$("make").onclick=function(){
+var ok=true,name=$("name").value.trim(),items=[];
+$("nameErr").textContent="";$("formErr").textContent="";
+if(!name){$("nameErr").textContent="Please enter your name.";ok=false}
+G.forEach(function(o,i){o.e.textContent="";var t=o.t.value.trim(),p=o.p.value,l=o.l.value.trim();
+if(!t&&!p&&!l){if(i===0){o.e.textContent="Add at least one gift idea.";ok=false}return}
+if(!t){o.e.textContent="Tell us what it is.";ok=false;return}
+if(p===""||isNaN(+p)||+p<MIN||+p>MAX){o.e.textContent="Price must be between "+MIN+" and "+MAX+" EGP.";ok=false;return}
+if(l&&!okLink(l)){o.e.textContent="The link must start with https://";ok=false;return}
+items.push({t:t,p:Math.round(+p),l:l})});
+if(!ok){$("formErr").textContent="Please fix the highlighted fields.";return}
+$("code").value=enc({n:name,i:items,x:$("notes").value.trim()});
+$("result").classList.remove("hide");$("result").scrollIntoView({behavior:"smooth"})};
+$("copy").onclick=function(){var c=$("code");c.select();var m=$("copyMsg");
+try{navigator.clipboard.writeText(c.value).then(function(){m.textContent="Copied! Now send it to the organizer privately."},function(){document.execCommand("copy");m.textContent="Copied!"})}catch(e){try{document.execCommand("copy");m.textContent="Copied!"}catch(x){m.textContent="Press and hold the code to copy it."}}};
+// board
+var board=[];
+try{var sv=localStorage.getItem(KEY);if(sv)board=JSON.parse(sv)||[]}catch(e){board=[]}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(board))}catch(e){}}
+function clean(o){if(!o||typeof o.n!=="string"||!Array.isArray(o.i))return null;
+var it=o.i.slice(0,1).map(function(x){return{t:String(x.t||"").slice(0,100),p:Math.max(MIN,Math.min(MAX,Math.round(+x.p)||MIN)),l:okLink(x.l)?String(x.l).slice(0,500):""}}).filter(function(x){return x.t});
+return it.length?{n:o.n.slice(0,60),i:it,x:String(o.x||"").slice(0,300)}:null}
+$("add").onclick=function(){var lines=$("paste").value.split(/\s*\n\s*/).filter(Boolean),bad=0,added=0;
+lines.forEach(function(L){try{var c=clean(dec(L));if(!c){bad++;return}
+board=board.filter(function(b){return b.n.toLowerCase()!==c.n.toLowerCase()});board.push(c);added++}catch(e){bad++}});
+$("addErr").textContent=bad?(bad+" code(s) could not be read. Check they were copied fully."):"";
+if(added){$("paste").value="";save();render()}};
+$("clear").onclick=function(){if($("clear").dataset.s!=="1"){$("clear").dataset.s="1";$("clear").textContent="Tap again to confirm";return}
+board=[];save();render();$("clear").dataset.s="";$("clear").textContent="Clear board"};
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
+function render(){var b=$("board");b.textContent="";
+if(!board.length){var c=el("div","card");c.appendChild(el("p","hint","No wish lists yet. Add the codes you receive above."));b.appendChild(c);return}
+board.forEach(function(p){var c=el("div","card person");c.appendChild(el("h3","","🎁 "+p.n));
+p.i.forEach(function(x){var r=el("div","item");r.appendChild(el("b","",x.t));r.appendChild(el("span","price",x.p+" EGP"));
+var bt=el("div","btns");var a=el("a","btn amz","🔎 Search on Amazon");a.href=amz(x.t);a.target="_blank";a.rel="noopener noreferrer";bt.appendChild(a);
+if(x.l){var l=el("a","btn ghost","Open their link");l.href=x.l;l.target="_blank";l.rel="noopener noreferrer";bt.appendChild(l)}
+r.appendChild(bt);c.appendChild(r)});
+if(p.x)c.appendChild(el("p","hint","Notes: "+p.x));b.appendChild(c)})}
+})();
+</script>
+</body>
+</html>
