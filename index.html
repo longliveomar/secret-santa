@@ -74,8 +74,8 @@ footer{text-align:center;color:rgba(255,255,255,.75);font:13px Arial,sans-serif;
 
 <script>
 (function(){
-// >>> Paste your Google Apps Script web app URL between the quotes below <<<
-var SCRIPT_URL="PASTE_YOUR_WEB_APP_URL_HERE";
+// >>> Paste your Formspree link between the quotes below <<<
+var FORM_URL="https://formspree.io/f/xdezdjwk";
 var MIN=300,MAX=700,$=function(i){return document.getElementById(i)};
 var sn=$("snow");for(var s=0;s<28;s++){var f=document.createElement("i");f.textContent="❄";f.style.left=(Math.random()*100)+"%";f.style.fontSize=(10+Math.random()*14)+"px";f.style.animationDuration=(7+Math.random()*10)+"s";f.style.animationDelay=(-Math.random()*12)+"s";sn.appendChild(f)}
 function okLink(u){return /^https:\/\//i.test(u)}
@@ -102,9 +102,10 @@ if(!item){$("itemErr").textContent="Tell us what you’d like.";ok=false}
 else if(p===""||isNaN(+p)||+p<MIN||+p>MAX){$("itemErr").textContent="Price must be between "+MIN+" and "+MAX+" EGP.";ok=false}
 if(link&&!okLink(link)){$("linkErr").textContent="The link must start with https://";ok=false}
 if(!ok)return;
-if(!/^https:\/\/script\.google\.com\//.test(SCRIPT_URL)){$("formErr").textContent="This form isn’t connected to the organizer’s sheet yet.";return}
+if(!/^https:\/\/formspree\.io\//.test(FORM_URL)){$("formErr").textContent="This form isn’t connected to the organizer yet.";return}
 var b=$("send");b.disabled=true;b.textContent="Sending…";
-fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({name:name,item:item,price:Math.round(+p),link:link,notes:$("notes").value.trim()})})
+fetch(FORM_URL,{method:"POST",headers:{"Accept":"application/json","Content-Type":"application/json"},body:JSON.stringify({name:name,item:item,price:Math.round(+p),link:link,notes:$("notes").value.trim()})})
+.then(function(r){if(!r.ok)throw 0})
 .then(function(){$("who").textContent=name;$("formCard").classList.add("hide");$("thanks").classList.remove("hide");window.scrollTo(0,0)})
 .catch(function(){b.disabled=false;b.textContent="🎄 Send my wish";$("formErr").textContent="Couldn’t send. Check your connection and try again."});
 };
