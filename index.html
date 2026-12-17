@@ -27,7 +27,7 @@ input:focus,textarea:focus{outline:2px solid var(--green);border-color:var(--gre
 @media (max-width:520px){.row{grid-template-columns:1fr}}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .btn{display:inline-block;text-decoration:none;font:600 15px Arial,sans-serif;padding:11px 16px;border-radius:10px;border:0;cursor:pointer;background:var(--red);color:#fff}
-.btn.amz{background:#ff9900;color:#111}.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.amz{background:#ff9900;color:#111}.btn.green{background:var(--green)}.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
 .btn[aria-disabled="true"]{opacity:.4;pointer-events:none}.btn:disabled{opacity:.6}
 .err{color:var(--red);font:600 13px Arial,sans-serif;margin-top:4px;min-height:1em}
 .hint{font:13px Arial,sans-serif;color:var(--muted)}
@@ -55,9 +55,10 @@ footer{text-align:center;color:rgba(255,255,255,.75);font:13px Arial,sans-serif;
 <div class="err" id="linkErr"></div>
 <div class="btns">
 <button type="button" class="btn amz" id="amz">🔎 Search on Amazon</button>
+<button type="button" class="btn green" id="alx">📍 Find in Alexandria</button>
 <button type="button" class="btn ghost" id="lk">Open my link</button>
 </div>
-<p class="hint">Use the buttons to check the item and its price before you send.</p>
+<p class="hint">Use the buttons to check the item, its price and where to buy it in Alexandria before you send.</p>
 <label for="notes">Size, color, allergies, things to avoid (optional)</label>
 <textarea id="notes" name="notes" rows="2" maxlength="300"></textarea>
 <div class="btns"><button class="btn" id="send" type="button">🎄 Send my wish</button></div>
@@ -84,6 +85,11 @@ $("itemErr").textContent="";
 var lo=MIN,hi=MAX,pv=+$("price").value;
 if($("price").value!==""&&pv>=MIN&&pv<=MAX){lo=Math.max(MIN,Math.floor(pv*0.85));hi=Math.min(MAX,Math.ceil(pv*1.15))}
 window.open("https://www.amazon.eg/s?k="+encodeURIComponent(q)+"&low-price="+lo+"&high-price="+hi,"_blank")};
+$("alx").onclick=function(){var q=$("item").value.trim();
+if(!q){$("itemErr").textContent="Type the item name first, then tap Find.";$("item").focus();return}
+$("itemErr").textContent="";var pv=+$("price").value,t="buy "+q+" Alexandria Egypt";
+if($("price").value!==""&&pv>=MIN&&pv<=MAX)t+=" "+pv+" EGP";
+window.open("https://www.google.com/search?q="+encodeURIComponent(t),"_blank")};
 $("lk").onclick=function(){var u=$("link").value.trim();
 if(!okLink(u)){$("linkErr").textContent="Paste a link that starts with https://";return}
 $("linkErr").textContent="";window.open(u,"_blank","noopener")};
