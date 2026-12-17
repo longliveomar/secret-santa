@@ -32,6 +32,7 @@ input:focus,textarea:focus{outline:2px solid var(--green);border-color:var(--gre
 .err{color:var(--red);font:600 13px Arial,sans-serif;margin-top:4px;min-height:1em}
 .hint{font:13px Arial,sans-serif;color:var(--muted)}
 .hide{display:none}
+.mus{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:5;font:600 14px Arial,sans-serif;padding:10px 14px;border-radius:99px;border:1.5px solid rgba(255,255,255,.5);background:rgba(0,0,0,.35);color:#fff;cursor:pointer}
 footer{text-align:center;color:rgba(255,255,255,.75);font:13px Arial,sans-serif;margin-top:20px}
 </style>
 </head>
@@ -69,6 +70,7 @@ footer{text-align:center;color:rgba(255,255,255,.75);font:13px Arial,sans-serif;
 <h2 style="margin-top:0">Thank you, <span id="who"></span>! 🎁</h2>
 <p>Your wish is with the organizer. Shhh, keep your Santa a secret.</p>
 </div>
+<button id="mus" type="button" class="mus" aria-label="Turn music on or off">🔇 Tap for music</button>
 <footer>Keep the pairings secret 🤫</footer>
 </div>
 
@@ -109,6 +111,29 @@ fetch(FORM_URL,{method:"POST",headers:{"Accept":"application/json","Content-Type
 .then(function(){$("who").textContent=name;$("formCard").classList.add("hide");$("thanks").classList.remove("hide");window.scrollTo(0,0)})
 .catch(function(){b.disabled=false;b.textContent="🎄 Send my wish";$("formErr").textContent="Couldn’t send. Check your connection and try again."});
 };
+
+// soft background music (public-domain melody, synthesized, very quiet)
+var N={C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392},
+MEL=[["E4",1],["E4",1],["E4",2],["E4",1],["E4",1],["E4",2],["E4",1],["G4",1],["C4",1.5],["D4",.5],["E4",4],["F4",1],["F4",1],["F4",1.5],["F4",.5],["F4",1],["E4",1],["E4",1],["E4",.5],["E4",.5],["E4",1],["D4",1],["D4",1],["E4",1],["D4",2],["G4",2]],
+AC=null,master=null,on=false,timer=0,PREF="santa-music";
+function getPref(){try{return localStorage.getItem(PREF)}catch(e){return null}}
+function setPref(v){try{localStorage.setItem(PREF,v)}catch(e){}}
+function ui(){$("mus").textContent=on?"🔊 Music on":"🔇 Music off"}
+function note(f,t,d){var o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain(),g2=AC.createGain();
+o.type="triangle";o.frequency.value=f;o2.type="sine";o2.frequency.value=f*2;g2.gain.value=.25;
+g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(1,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+d*.95);
+o.connect(g);o2.connect(g2);g2.connect(g);g.connect(master);o.start(t);o2.start(t);o.stop(t+d);o2.stop(t+d)}
+function schedule(t0){var t=t0,B=.5;MEL.forEach(function(m){var d=m[1]*B;note(N[m[0]],t,Math.max(d,.3));t+=d});t+=4*B;var end=t;
+timer=setTimeout(function(){if(on&&AC)schedule(end)},Math.max(500,(end-AC.currentTime-1)*1000))}
+function startMusic(){var C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+try{AC=new C();master=AC.createGain();master.gain.value=.05;master.connect(AC.destination);AC.resume();on=true;schedule(AC.currentTime+.1)}catch(e){on=false}ui()}
+function stopMusic(){on=false;clearTimeout(timer);try{if(AC)AC.close()}catch(e){}AC=null;ui()}
+$("mus").onclick=function(){if(on){stopMusic();setPref("off")}else{startMusic();setPref("on")}};
+function first(e){["click","keydown","touchend"].forEach(function(n){document.removeEventListener(n,first,true)});
+if(e.target&&e.target.closest&&e.target.closest("#mus"))return;if(getPref()!=="off"&&!on)startMusic()}
+["click","keydown","touchend"].forEach(function(n){document.addEventListener(n,first,true)});
+if(getPref()==="off")$("mus").textContent="🔇 Music off";
+document.addEventListener("visibilitychange",function(){if(!AC)return;try{document.hidden?AC.suspend():(on&&AC.resume())}catch(e){}});
 })();
 </script>
 </body>
