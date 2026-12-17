@@ -33,7 +33,6 @@ input:focus,textarea:focus{outline:2px solid var(--green);border-color:var(--gre
 .hint{font:13px Arial,sans-serif;color:var(--muted)}
 .hide{display:none}
 .mus{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:5;font:600 14px Arial,sans-serif;padding:10px 14px;border-radius:99px;border:1.5px solid rgba(255,255,255,.5);background:rgba(0,0,0,.35);color:#fff;cursor:pointer}
-.joke{background:rgba(30,138,90,.12);border-left:4px solid var(--green);padding:10px 12px;border-radius:8px;font:italic 15px Georgia,serif;margin:12px 0;cursor:pointer}
 footer{text-align:center;color:rgba(255,255,255,.75);font:13px Arial,sans-serif;margin-top:20px}
 </style>
 </head>
@@ -44,7 +43,6 @@ footer{text-align:center;color:rgba(255,255,255,.75);font:13px Arial,sans-serif;
 
 <div class="card" id="formCard">
 <p class="hint" style="margin-top:0">Tell your secret Santa what you’d love. Only the organizer sees your answer.</p>
-<p class="joke" id="joke1" title="Tap for another joke"></p>
 <label for="name">Your name</label>
 <input id="name" name="name" maxlength="60" placeholder="e.g. Omar" autocomplete="name">
 <div class="err" id="nameErr"></div>
@@ -72,7 +70,6 @@ footer{text-align:center;color:rgba(255,255,255,.75);font:13px Arial,sans-serif;
 <h2 style="margin-top:0">Thank you, <span id="who"></span>! 🎁</h2>
 <p>Your wish is with the organizer. Shhh, keep your Santa a secret.</p>
 <p class="hint" id="ticket"></p>
-<p class="joke" id="joke2" title="Tap for another joke"></p>
 </div>
 <button id="mus" type="button" class="mus" aria-label="Turn music on or off">🔇 Tap for music</button>
 <footer>Keep the pairings secret 🤫</footer>
@@ -116,11 +113,6 @@ fetch(FORM_URL,{method:"POST",headers:{"Accept":"application/json","Content-Type
 .catch(function(){b.disabled=false;b.textContent="🎄 Send my wish";$("formErr").textContent="Couldn’t send. Check your connection and try again."});
 };
 
-// customer-service jokes
-var J1=["At the returns desk, Santa says: “No receipt? No problem. I already know who’s been naughty or nice.”","Why was the gift card so calm? It always knows its balance.","Why did the shopping cart need a break? Everyone kept pushing it around.","We check the list twice… and then the customer asks us to check it a third time.","Customer: “I’d like to return my wish.” Santa: “Do you have the original packaging?”","Reminder: “Can I speak to your manager?” does not work on Santa.","Please hold while we check the naughty list. Estimated wait time: 5 minutes.","Pro tip: no price matching here. Your wish stays between 300 and 700 EGP."],
-J2=["Ho ho hold, please! Your wish is being processed.","Wish received! Estimated wait time: until Christmas. Thank you for holding.","Please keep your receipt… and your Santa a secret.","Why did the elf join customer service? Great at handling long lists.","Your wish request has been processed. You will receive a confirmation email within 72 hours.","Your wish has been escalated to a manager. The manager is also waiting for a manager.","Thank you for your request. Your call is important to us. Please stay on the line until December 25.","Incident created. Status: Santa is reviewing. Resolution time: 3 to 5 business elves.","Wish received. Please allow 72 hours for processing. Reindeer delays may apply."];
-function joke(id,arr){var el=$(id),last=-1;function show(){var i;do{i=Math.floor(Math.random()*arr.length)}while(i===last&&arr.length>1);last=i;el.textContent="😄 "+arr[i]}show();el.onclick=show}
-joke("joke1",J1);joke("joke2",J2);
 // soft background music (public-domain melody, synthesized, very quiet)
 var N={C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392},
 MEL=[["E4",1],["E4",1],["E4",2],["E4",1],["E4",1],["E4",2],["E4",1],["G4",1],["C4",1.5],["D4",.5],["E4",4],["F4",1],["F4",1],["F4",1.5],["F4",.5],["F4",1],["E4",1],["E4",1],["E4",.5],["E4",.5],["E4",1],["D4",1],["D4",1],["E4",1],["D4",2],["G4",2]],
